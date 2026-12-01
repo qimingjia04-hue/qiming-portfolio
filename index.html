@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="贾淇茗的个人简历与作品集，一本可以翻页的星露谷像素风手帐。">
+  <meta name="theme-color" content="#5b3424">
+  <title>Qiming's Journal｜个人简历作品集</title>
+  <link rel="icon" type="image/png" href="assets/character-idle.png">
+  <link rel="preconnect" href="https://miaoda.feishu.cn">
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=DotGothic16&family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+  <style>
+    /* ===== 基础与像素 UI ===== */
+    :root {
+      --ink: #4a2d20;
+      --ink-soft: #785239;
+      --paper: #f7e3b8;
+      --paper-light: #fff1ca;
+      --wood: #5b3424;
+      --wood-dark: #321b17;
+      --gold: #f5bd3b;
+      --gold-dark: #a96024;
+      --green: #547a3a;
+      --red: #a94736;
+      --cream: #fff4d4;
+      --pixel-shadow: 0 4px 0 #321b17, 4px 4px 0 #321b17;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      font-family: "Noto Serif SC", "Microsoft YaHei", "PingFang SC", serif;
+      background:
+        linear-gradient(rgba(54, 27, 20, .18), rgba(54, 27, 20, .18)),
+        repeating-linear-gradient(0deg, transparent 0 46px, rgba(42, 20, 15, .28) 47px 50px),
+        repeating-linear-gradient(90deg, #70442d 0 110px, #764a31 111px 220px, #68402c 221px 330px);
+      overflow-x: hidden;
+    }
+
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #fff2a8;
+      outline-offset: 4px;
+    }
+
+    .pixel-font {
+      font-family: "DotGothic16", "Courier New", monospace;
+      letter-spacing: .08em;
+    }
+
+    .pixel-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 3px solid var(--wood-dark);
+      border-radius: 0;
+      color: var(--ink);
+      background: var(--gold);
+      box-shadow: inset -3px -3px 0 #d7852d, inset 3px 3px 0 #ffe493, var(--pixel-shadow);
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .12s steps(2, end), filter .12s steps(2, end);
+    }
+
+    .pixel-btn:hover { filter: brightness(1.08); transform: translate(-1px, -1px); }
+    .pixel-btn:active { transform: translate(3px, 3px); box-shadow: inset 2px 2px 0 #a96024; }
+    .pixel-btn.secondary { background: #f3d79c; box-shadow: inset -3px -3px 0 #b9824f, inset 3px 3px 0 #fff0c4, var(--pixel-shadow); }
+
+    /* ===== 封面 ===== */
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #4b2c22;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .45s steps(6, end), visibility .45s;
+    }
+
+    .cover-screen.is-open { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
+
+    .cover-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      user-select: none;
+    }
+
+    .cover-shade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 45%, rgba(33, 15, 12, .25) 100%);
+      pointer-events: none;
+    }
+
+    .cover-top {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      width: min(92vw, 980px);
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff2c6;
+      text-shadow: 2px 2px 0 #3d2119;
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .cover-actions {
+      position: absolute;
+      left: 50%;
+      bottom: 3.5%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+    }
+
+    .cover-actions .pixel-btn { min-width: 220px; font-size: 17px; }
+    .cover-hint { color: #ffecc1; font-size: 12px; text-shadow: 2px 2px 0 #3d2119; }
+
+    .cover-character {
+      position: absolute;
+      right: 5.5%;
+      bottom: 7%;
+      width: clamp(52px, 6vw, 92px);
+      aspect-ratio: 1 / 1.35;
+      animation: characterBob 1s steps(2, end) infinite;
+      pointer-events: none;
+    }
+
+    .walk-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      opacity: 0;
+    }
+
+    .walk-frame:nth-child(1) { animation: frameOne .8s steps(1, end) infinite; }
+    .walk-frame:nth-child(2) { animation: frameTwo .8s steps(1, end) infinite; }
+    .walk-frame:nth-child(3) { animation: frameThree .8s steps(1, end) infinite; }
+    .walk-frame:nth-child(4) { animation: frameFour .8s steps(1, end) infinite; }
+
+    @keyframes frameOne { 0%, 24% { opacity: 1; } 25%, 100% { opacity: 0; } }
+    @keyframes frameTwo { 0%, 24% { opacity: 0; } 25%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes frameThree { 0%, 49% { opacity: 0; } 50%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
+    @keyframes frameFour { 0%, 74% { opacity: 0; } 75%, 100% { opacity: 1; } }
+    @keyframes characterBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    /* ===== 主界面与章节导航 ===== */
+    .journal-app { min-height: 100vh; padding: 18px 20px 26px; }
+
+    .topbar {
+      width: min(1180px, 100%);
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: #fff0c8;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-avatar { width: 38px; height: 46px; object-fit: contain; image-rendering: pixelated; }
+    .brand-copy { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-size: 15px; font-weight: 700; text-shadow: 2px 2px 0 #3c2118; }
+    .brand-subtitle { font-size: 10px; opacity: .82; }
+    .top-meta { font-size: 11px; opacity: .86; }
+
+    .home-btn {
+      border: 0;
+      padding: 5px 0;
+      color: #ffe9ae;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .audio-controls { display: flex; align-items: center; gap: 6px; }
+    .sound-btn {
+      min-width: 78px;
+      min-height: 32px;
+      padding: 5px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 2px solid #321b17;
+      border-radius: 0;
+      color: #4a2d20;
+      background: #f3d79c;
+      box-shadow: inset 2px 2px 0 #fff0c4, 2px 2px 0 #321b17;
+      cursor: pointer;
+      font-family: "DotGothic16", "Courier New", monospace;
+      font-size: 10px;
+    }
+    .sound-btn[aria-pressed="false"] { color: #e2c49a; background: #72513d; box-shadow: inset 2px 2px 0 #947158, 2px 2px 0 #321b17; }
+    .sound-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .resume-link { width: 100%; min-height: 40px; padding-top: 8px; padding-bottom: 8px; text-decoration: none; }
+    .spread[data-title="关于与联系"] .page-pane:last-child { gap: 7px; }
+
+    .book-tabs {
+      width: min(1060px, 100%);
+      margin: 0 auto -3px;
+      padding: 0 36px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 5px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: 7px 16px;
+      border: 3px solid #4c2a20;
+      border-bottom: 0;
+      border-radius: 0;
+      color: #4a2d20;
+      background: #c99458;
+      box-shadow: inset 2px 2px 0 #e9bd7b;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transform: translateY(4px);
+      transition: transform .15s steps(2, end), background .15s steps(2, end);
+    }
+
+    .tab-btn:hover { background: #efc879; transform: translateY(1px); }
+    .tab-btn[aria-selected="true"] { background: #ffe29a; transform: translateY(0); box-shadow: inset 2px 2px 0 #fff2bd; }
+
+    /* ===== 手帐与翻页 ===== */
+    .book-stage {
+      position: relative;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      perspective: 1800px;
+      touch-action: pan-y;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 938 / 562;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 16px 14px rgba(28, 13, 10, .48));
+    }
+
+    .book.turn-next { animation: turnNext .48s steps(6, end); }
+    .book.turn-prev { animation: turnPrev .48s steps(6, end); }
+
+    @keyframes turnNext {
+      0% { transform: rotateY(0) scale(1); }
+      48% { transform: rotateY(-7deg) scale(.975); filter: brightness(.92); }
+      52% { transform: rotateY(7deg) scale(.975); }
+      100% { transform: rotateY(0) scale(1); }
+    }
+
+    @keyframes turnPrev {
+      0% { transform: rotateY(0) scale(1); }
+      48% { transform: rotateY(7deg) scale(.975); filter: brightness(.92); }
+      52% { transform: rotateY(-7deg) scale(.975); }
+      100% { transform: rotateY(0) scale(1); }
+    }
+
+    .spread {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(12px);
+      transition: opacity .12s steps(2, end), transform .12s steps(2, end), visibility .12s;
+    }
+
+    .spread.active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); }
+
+    .book-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      image-rendering: pixelated;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .spread-content { position: absolute; inset: 17% 8.5% 17%; z-index: 2; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12%;
+      height: 100%;
+    }
+
+    .page-pane { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+    .page-pane h2, .page-pane h3, .page-pane p { margin: 0; }
+    .page-pane h2 { font-size: clamp(20px, 2.2vw, 30px); line-height: 1.2; font-weight: 900; }
+    .page-pane h3 { font-size: clamp(13px, 1.35vw, 18px); line-height: 1.45; }
+    .page-pane p, .page-pane li { font-size: clamp(11px, 1.03vw, 14px); line-height: 1.65; }
+
+    .eyebrow { color: #9b6034; font-size: clamp(9px, .85vw, 12px); font-weight: 700; text-transform: uppercase; }
+    .subtitle { color: var(--ink-soft); }
+    .divider { height: 3px; background: repeating-linear-gradient(90deg, #a87543 0 8px, transparent 8px 13px); opacity: .65; }
+
+    .paper-card {
+      padding: 10px 12px;
+      border-left: 4px solid #a66b38;
+      background: rgba(255, 244, 211, .48);
+      box-shadow: 2px 2px 0 rgba(114, 68, 39, .13);
+    }
+
+    .paper-card > * + * { margin-top: 5px; }
+    .date-line { color: #9a6134; font-size: clamp(9px, .85vw, 12px); }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      display: inline-block;
+      padding: 3px 7px;
+      border: 2px solid #a47142;
+      color: #694127;
+      background: rgba(255, 239, 192, .72);
+      font-size: clamp(9px, .78vw, 11px);
+      line-height: 1.35;
+    }
+
+    .pixel-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .pixel-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: start; }
+    .list-number {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      color: #fff2c7;
+      background: #7a4b2d;
+      box-shadow: 2px 2px 0 #3d241b;
+      font-size: 11px;
+    }
+    .list-copy { display: flex; flex-direction: column; gap: 1px; }
+    .list-copy strong { font-size: clamp(11px, 1vw, 14px); }
+    .list-copy span { color: var(--ink-soft); }
+
+    .small-note { margin-top: auto; color: #916340; font-size: clamp(8px, .75vw, 10px) !important; line-height: 1.5 !important; }
+
+    .timeline { list-style: none; padding: 0; margin: 2px 0 0; display: grid; gap: 6px; }
+    .timeline li { position: relative; padding-left: 20px; }
+    .timeline li::before { content: ""; position: absolute; left: 1px; top: .55em; width: 8px; height: 8px; background: #698446; box-shadow: 2px 2px 0 #3e552c; }
+    .timeline li::after { content: ""; position: absolute; left: 5px; top: 1.6em; bottom: -8px; width: 2px; background: #a88455; }
+    .timeline li:last-child::after { display: none; }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .metric { padding: 8px 4px; text-align: center; border: 2px solid #a57443; background: rgba(255, 239, 197, .54); }
+    .metric strong { display: block; color: #8c4f2e; font-size: clamp(17px, 2vw, 26px); line-height: 1; }
+    .metric span { display: block; margin-top: 5px; font-size: clamp(8px, .72vw, 10px); }
+
+    .progress-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 8px; font-size: clamp(9px, .8vw, 11px); }
+    .progress-track { display: block; height: 16px; padding: 2px; border: 2px solid #775036; background: #e6c993; }
+    .progress-fill { display: block; height: 100%; width: var(--progress); background: repeating-linear-gradient(90deg, #718d4a 0 8px, #87a65a 8px 12px); }
+
+    .paper-title { padding: 8px 10px; border: 3px double #986c43; background: rgba(255, 242, 207, .48); }
+    .paper-english { font-size: clamp(11px, 1.05vw, 14px) !important; line-height: 1.4 !important; overflow-wrap: anywhere; }
+    .keyword-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .status-badge { display: inline-flex; width: fit-content; padding: 4px 8px; color: #fff3ce; background: #856040; font-size: 10px; }
+
+    .contact-lines { display: grid; gap: 7px; }
+    .contact-line { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: start; font-size: clamp(10px, .95vw, 13px); }
+    .contact-line strong { color: #8e5b35; }
+    .contact-line span { overflow-wrap: anywhere; }
+    .signature { margin-top: auto; margin-bottom: 8px; color: #8a5432; font-size: clamp(15px, 1.7vw, 22px); transform: rotate(-2deg); }
+
+    /* ===== 第一页：角色属性 ===== */
+    .stats-spread .spread-content { inset: 0; }
+    .profile-name { position: absolute; left: 12%; top: 69%; width: 34%; text-align: center; }
+    .profile-name strong { display: block; font-size: clamp(15px, 1.8vw, 24px); line-height: 1.2; }
+    .profile-name span { display: block; margin-top: 2px; color: #8a5936; font-size: clamp(8px, .8vw, 11px); }
+    .profile-meta { position: absolute; left: 12%; top: 76%; width: 34%; text-align: center; color: #765039; font-size: clamp(8px, .78vw, 11px); }
+
+    .stat-list { position: absolute; inset: 0; }
+    .stat-button {
+      position: absolute;
+      left: 54.5%;
+      width: 32.5%;
+      height: 8.6%;
+      padding: 0 2.2% 0 14%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      border: 0;
+      border-radius: 0;
+      color: #533421;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 900;
+      line-height: 1;
+      transition: background .12s steps(2, end), box-shadow .12s steps(2, end), transform .12s steps(2, end);
+    }
+
+    .stat-button:nth-child(1) { top: 17.1%; }
+    .stat-button:nth-child(2) { top: 27.3%; }
+    .stat-button:nth-child(3) { top: 37.5%; }
+    .stat-button:nth-child(4) { top: 47.7%; }
+    .stat-button:nth-child(5) { top: 57.9%; }
+    .stat-button:nth-child(6) { top: 68.1%; }
+
+    .stat-button:hover, .stat-button:focus-visible, .stat-button.selected {
+      background: rgba(255, 221, 105, .32);
+      box-shadow: inset 0 0 0 2px #b36d32;
+      transform: translateX(-2px);
+    }
+
+    .stat-label { font-size: clamp(9px, 1.12vw, 15px); white-space: nowrap; }
+    .stat-value { color: #8a502d; font-size: clamp(8px, .9vw, 12px); white-space: nowrap; }
+
+    .stat-detail {
+      position: absolute;
+      left: 9%;
+      bottom: 7.8%;
+      width: 39%;
+      min-height: 13.5%;
+      padding: 6px 10px;
+      border: 2px solid #8d5b35;
+      color: #4e3224;
+      background: rgba(255, 239, 199, .93);
+      box-shadow: 3px 3px 0 rgba(77, 42, 27, .28), inset 0 0 0 2px #f7d998;
+      transition: background .15s steps(2, end), transform .15s steps(2, end);
+    }
+
+    .stat-detail.is-active { background: #fff0c5; transform: translateY(-2px); }
+    .detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: clamp(9px, .95vw, 13px); font-weight: 900; }
+    .detail-heading span:last-child { color: #a35e30; }
+    .detail-text { display: block; margin-top: 3px; font-size: clamp(8px, .78vw, 11px); line-height: 1.45; }
+
+    /* ===== 第 8 页：互动创作日志 ===== */
+    .creation-grid { align-items: stretch; }
+    .journey-panel, .stage-panel { min-width: 0; }
+    .journey-panel { display: flex; flex-direction: column; gap: 7px; }
+    .journey-panel h2, .journey-panel p { margin: 0; }
+    .journey-panel h2 { font-size: clamp(20px, 2.2vw, 30px); }
+    .journey-panel p { font-size: clamp(10px, .9vw, 12px); line-height: 1.55; }
+    .journey-stations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 3px; }
+    .station-btn {
+      min-width: 0;
+      padding: 7px 3px;
+      border: 2px solid #70452c;
+      border-radius: 0;
+      color: #5b3825;
+      background: #d7b67b;
+      box-shadow: inset 2px 2px 0 #f5daa4, 2px 2px 0 #4a2d20;
+      cursor: pointer;
+      font-size: clamp(8px, .72vw, 10px);
+      font-weight: 900;
+      line-height: 1.35;
+    }
+    .station-btn span { display: block; }
+    .station-btn .station-number { color: #91603a; font-size: .9em; }
+    .station-btn.active { color: #4c2f1f; background: #ffdc78; transform: translateY(-2px); box-shadow: inset 2px 2px 0 #fff0b3, 2px 3px 0 #4a2d20; }
+    .journey-scene {
+      position: relative;
+      height: 170px;
+      margin-top: 2px;
+      overflow: visible;
+      border: 2px solid #a77a48;
+      background: linear-gradient(rgba(255, 241, 199, .48), rgba(238, 207, 146, .32));
+    }
+    .journey-path { position: absolute; left: 11%; right: 11%; bottom: 26px; border-bottom: 4px dashed #a27645; }
+    .journey-path::before, .journey-path::after { position: absolute; bottom: -7px; color: #785039; font-size: 11px; }
+    .journey-path::before { content: "START"; left: -4px; }
+    .journey-path::after { content: "GOAL"; right: -4px; }
+    .journey-avatar {
+      position: absolute;
+      left: 18%;
+      bottom: 18px;
+      z-index: 3;
+      width: 56px;
+      height: 82px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+      transform: translateX(-50%);
+    }
+    .walk-sprites { position: absolute; inset: 0; }
+    .journey-avatar .walk-frame { object-fit: contain; }
+    .journey-avatar.face-left .walk-frame { transform: scaleX(-1); }
+    .emotion-sprite {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: -12px;
+      z-index: 5;
+      width: 140px;
+      height: 158px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .journey-avatar.show-mood .emotion-sprite.is-active { display: block; }
+    .journey-avatar.show-mood .walk-sprites { visibility: hidden; }
+    .mood-name { min-height: 17px; color: #8b5934; text-align: center; font-size: 10px; }
+    .journey-play { align-self: center; min-height: 36px; padding: 6px 13px; font-size: 11px; }
+    .journey-hint { color: #8e6543; text-align: center; font-size: 9px !important; }
+    .stage-panel { position: relative; }
+    .stage-copy { height: 100%; padding: 12px 13px; border: 3px double #9a6c3f; background: rgba(255, 239, 197, .56); box-shadow: 4px 4px 0 rgba(86, 48, 28, .15); }
+    .stage-copy.active { opacity: 1; }
+    .stage-copy h3 { margin: 4px 0 9px; font-size: clamp(16px, 1.55vw, 21px); }
+    .stage-copy p { margin: 0 0 8px; font-size: clamp(10px, .9vw, 12px); line-height: 1.65; }
+    .stage-copy strong { color: #784729; }
+    .stage-copy .eyebrow { font-size: clamp(8px, .75vw, 10px); }
+    .stage-copy .tag-list { margin-top: 8px; }
+    .summary-text { padding: 9px 10px; border-left: 4px solid #a66b38; background: rgba(255, 247, 220, .56); }
+    .word-count { display: inline-block; margin-bottom: 8px; padding: 3px 7px; color: #fff3cf; background: #7d5234; font-size: 9px; }
+    @keyframes moodPop { 0% { transform: translateX(-50%) translateY(10px) scale(.65); } 70% { transform: translateX(-50%) translateY(-5px) scale(1.08); } 100% { transform: translateX(-50%) translateY(0) scale(1); } }
+    @keyframes stageReveal { from { opacity: .2; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ===== 底部控制 ===== */
+    .book-controls {
+      width: min(940px, 100%);
+      margin: 4px auto 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .control-btn {
+      justify-self: start;
+      min-width: 110px;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+
+    .control-btn.next { justify-self: end; }
+    .control-btn:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.5); transform: none; }
+    .page-status { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #ffe9b5; }
+    .page-counter { font-size: 12px; text-shadow: 2px 2px 0 #3b2018; }
+    .page-dots { display: flex; gap: 7px; }
+    .dot-btn { width: 12px; height: 12px; padding: 0; border: 2px solid #321b17; border-radius: 0; background: #bd8951; cursor: pointer; }
+    .dot-btn.active { background: #ffdc68; box-shadow: 0 0 0 2px #ffeaa0; }
+    .keyboard-hint { margin: 12px 0 0; text-align: center; color: #e6caa2; font-size: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* ===== 平板 ===== */
+    @media (max-width: 900px) {
+      .journal-app { padding: 12px 10px 20px; }
+      .book-tabs { padding: 0 16px; }
+      .tab-btn { padding: 6px 11px; font-size: 11px; }
+      .spread-content { inset: 16% 8% 16%; }
+      .page-pane { gap: 6px; }
+      .paper-card { padding: 7px 9px; }
+      .pixel-list { gap: 5px; }
+      .small-note { display: none; }
+    }
+
+    /* ===== 手机：改为单页手帐，内容可滚动 ===== */
+    @media (max-width: 680px) {
+      .cover-image { object-fit: cover; object-position: center; }
+      .cover-top { top: 16px; font-size: 10px; }
+      .cover-top span:last-child { display: none; }
+      .cover-actions { bottom: 5%; }
+      .cover-actions .pixel-btn { min-width: 200px; font-size: 15px; }
+      .cover-hint { font-size: 10px; }
+      .cover-character { right: 3%; bottom: 17%; width: 54px; }
+
+      .journal-app { padding: 10px 8px 20px; }
+      .topbar { margin-bottom: 8px; }
+      .brand-title { font-size: 12px; }
+      .brand-subtitle, .top-meta { display: none; }
+      .top-actions { gap: 6px; }
+      .audio-controls { gap: 4px; }
+      .sound-btn { min-width: 32px; min-height: 30px; padding: 4px 6px; }
+      .sound-label { display: none; }
+      .home-btn { font-size: 9px; }
+      .brand-avatar { width: 30px; height: 38px; }
+      .book-tabs { padding: 0 4px; gap: 3px; margin-bottom: -2px; }
+      .tab-btn { min-height: 30px; padding: 4px 5px; border-width: 2px; font-size: 9px; }
+
+      .book-stage { width: min(100%, 540px); }
+      .book { height: min(74vh, 700px); min-height: 590px; aspect-ratio: auto; overflow: hidden; }
+      .book-bg { inset: 0 auto 0 0; width: 200%; max-width: none; height: 100%; }
+      .spread-content { inset: 13% 8% 13%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #9b6c42 transparent; }
+      .content-grid { grid-template-columns: 1fr; gap: 16px; height: auto; min-height: 100%; }
+      .page-pane { display: flex; gap: 9px; }
+      .page-pane + .page-pane { padding-top: 14px; border-top: 2px dashed rgba(126, 80, 44, .5); }
+      .page-pane h2 { font-size: 24px; }
+      .page-pane h3 { font-size: 16px; }
+      .page-pane p, .page-pane li { font-size: 13px; }
+      .eyebrow { font-size: 10px; }
+      .date-line { font-size: 10px; }
+      .tag { font-size: 10px; }
+      .list-copy strong { font-size: 13px; }
+      .small-note { display: block; font-size: 9px !important; }
+      .metric strong { font-size: 23px; }
+      .metric span { font-size: 9px; }
+      .progress-row { font-size: 10px; }
+      .contact-line { font-size: 12px; }
+      .signature { font-size: 20px; margin-top: 10px; }
+
+      .stats-spread .book-bg { left: -100%; }
+      .stats-spread .spread-content { inset: 0; overflow: hidden; }
+      .profile-name, .profile-meta { display: none; }
+      .stat-button { left: 8%; width: 64%; height: 8.6%; padding-left: 15%; }
+      .stat-label { font-size: 14px; }
+      .stat-value { font-size: 11px; }
+      .stat-detail { left: 8%; bottom: 8%; width: 80%; min-height: 15%; padding: 9px 12px; }
+      .detail-heading { font-size: 13px; }
+      .detail-text { font-size: 11px; line-height: 1.5; }
+
+      .creation-grid { gap: 12px; }
+      .journey-panel { gap: 8px; }
+      .journey-panel h2 { font-size: 24px; }
+      .journey-panel p { font-size: 11px; }
+      .station-btn { padding: 8px 3px; font-size: 10px; }
+      .journey-scene { height: 170px; }
+      .stage-copy { height: auto; padding: 13px; }
+      .stage-copy h3 { font-size: 19px; }
+      .stage-copy p { font-size: 11px; line-height: 1.7; }
+      .summary-text { padding: 10px; }
+      .book-controls { margin-top: 12px; gap: 7px; }
+      .control-btn { min-width: 88px; min-height: 38px; padding: 7px 10px; font-size: 11px; }
+      .page-counter { font-size: 10px; }
+      .keyboard-hint { font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== 视图：封面 ===== -->
+  <section class="cover-screen" id="coverScreen" aria-label="作品集封面">
+    <img class="cover-image" src="assets/cover.png" alt="星露谷像素风手帐封面，写着 Qiming Jia">
+    <div class="cover-shade" aria-hidden="true"></div>
+    <div class="cover-top pixel-font">
+      <span>PERSONAL PORTFOLIO</span>
+      <span>EST. 2026 · PELICAN TOWN</span>
+    </div>
+    <div class="cover-character" aria-hidden="true">
+      <img class="walk-frame" src="assets/character-walk-1.png" alt="">
+      <img class="walk-frame" src="assets/character-walk-2.png" alt="">
+      <img class="walk-frame" src="assets/character-walk-3.png" alt="">
+      <img class="walk-frame" src="assets/character-walk-4.png" alt="">
+    </div>
+    <div class="cover-actions">
+      <button class="pixel-btn" id="openJournal" type="button"><span aria-hidden="true">★</span><span>打开我的手帐</span></button>
+      <span class="cover-hint pixel-font">CLICK TO START YOUR JOURNEY</span>
+    </div>
+  </section>
+
+  <!-- ===== 视图：手帐主体 ===== -->
+  <main class="journal-app" id="journalApp" aria-hidden="true" inert>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-avatar" src="assets/character-idle.png" alt="像素风人物形象">
+        <div class="brand-copy">
+          <span class="brand-title pixel-font">QIMING'S JOURNAL</span>
+          <span class="brand-subtitle">个人简历 · 内容策划 · 项目实践</span>
+        </div>
+      </div>
+      <div class="top-meta pixel-font"><span>PORTFOLIO / 2026</span></div>
+      <div class="top-actions">
+        <div class="audio-controls" aria-label="声音控制">
+          <button class="sound-btn" id="musicToggle" type="button" aria-pressed="true" title="开启或关闭背景音乐"><span aria-hidden="true">♫</span><span class="sound-label">BGM ON</span></button>
+          <button class="sound-btn" id="sfxToggle" type="button" aria-pressed="true" title="开启或关闭点击音效"><span aria-hidden="true">♪</span><span class="sound-label">SFX ON</span></button>
+        </div>
+        <button class="home-btn pixel-font" id="backCover" type="button"><span>← COVER</span></button>
+      </div>
+    </header>
+
+    <nav class="book-tabs" aria-label="手帐章节" role="tablist">
+      <button class="tab-btn" type="button" role="tab" aria-selected="true" data-page="0"><span>❤ 属性</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="1"><span>✦ 蓝标</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="2"><span>▤ 媒体</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="3"><span>⚒ 项目</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="4"><span>✎ 论文</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="5"><span>▣ 教育</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="6"><span>✉ 联系</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-page="7"><span>✦ 创作</span></button>
+    </nav>
+
+    <section class="book-stage" id="bookStage" aria-label="可翻页的个人作品集手帐">
+      <div class="book" id="book">
+        <!-- 第 1 页：能力属性 -->
+        <article class="spread stats-spread active" data-title="能力属性" role="tabpanel">
+          <img class="book-bg" src="assets/book-stats.png" alt="带人物头像与六条属性栏的像素手帐">
+          <div class="spread-content">
+            <div class="profile-name">
+              <strong>贾淇茗</strong>
+              <span class="pixel-font">QIMING JIA · PORTFOLIO</span>
+            </div>
+            <div class="profile-meta"><span>内容策划 / 品牌传播 / 项目执行</span></div>
+            <div class="stat-list" aria-label="能力属性，悬停或点击查看说明">
+              <button class="stat-button" type="button" data-name="内容策划" data-level="94" data-desc="参与港口文化专题策划，独立完成 20+ 小红书图文与视频脚本，具备多平台内容策划经验。" aria-expanded="false">
+                <span class="stat-label">内容策划</span><span class="stat-value pixel-font">94 / 100</span>
+              </button>
+              <button class="stat-button" type="button" data-name="项目执行" data-level="92" data-desc="支持华为、懂车帝、作业帮智能硬件 3 个客户项目的全流程执行与跨团队协调。" aria-expanded="false">
+                <span class="stat-label">项目执行</span><span class="stat-value pixel-font">92 / 100</span>
+              </button>
+              <button class="stat-button" type="button" data-name="视觉制作" data-level="90" data-desc="制作 250+ 营销图片，策划并质检 30 条短视频，独立完成 30 条短视频剪辑。" aria-expanded="false">
+                <span class="stat-label">视觉制作</span><span class="stat-value pixel-font">90 / 100</span>
+              </button>
+              <button class="stat-button" type="button" data-name="数据分析" data-level="88" data-desc="使用 Excel 透视表分析 Top 100 产品销售数据，并结合 TGI 指数构建用户画像。" aria-expanded="false">
+                <span class="stat-label">数据分析</span><span class="stat-value pixel-font">88 / 100</span>
+              </button>
+              <button class="stat-button" type="button" data-name="协作沟通" data-level="91" data-desc="具备客户需求协调、项目排期、秀场后台统筹及灯光、音响、设计团队沟通经验。" aria-expanded="false">
+                <span class="stat-label">协作沟通</span><span class="stat-value pixel-font">91 / 100</span>
+              </button>
+              <button class="stat-button" type="button" data-name="学习成长" data-level="93" data-desc="从时尚营销延伸至艺术科技与商业，持续学习 AI 视频工具、品牌研究和新媒介表达。" aria-expanded="false">
+                <span class="stat-label">学习成长</span><span class="stat-value pixel-font">93 / 100</span>
+              </button>
+            </div>
+            <div class="stat-detail" id="statDetail" aria-live="polite">
+              <div class="detail-heading"><span id="detailTitle">角色属性说明</span><span class="pixel-font" id="detailLevel">HOVER / CLICK</span></div>
+              <span class="detail-text" id="detailText">把鼠标移到属性上，或点击属性栏，查看这项能力的具体说明。</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 2 页：蓝色光标实习 -->
+        <article class="spread" data-title="蓝色光标实习" role="tabpanel" hidden>
+          <img class="book-bg" src="assets/book-blank.png" alt="带花草边框的空白像素手帐">
+          <div class="spread-content">
+            <div class="content-grid">
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 01 / BLUEFOCUS</span>
+                <h2>蓝色光标</h2>
+                <p class="subtitle">AE 实习生 · 北京</p>
+                <p class="date-line pixel-font">2026.01 — 2026.03</p>
+                <div class="paper-card">
+                  <h3>客户项目全流程执行</h3>
+                  <p>支持华为消费者业务、懂车帝、作业帮智能硬件 3 个客户项目，协调客户需求与项目排期。</p>
+                  <p>独立交付 CSD 成果报告、创作者嘉年华年终派对方案及 2026 品牌社媒传播方案。</p>
+                </div>
+                <div class="metrics" aria-label="实习成果数据">
+                  <div class="metric"><strong class="pixel-font">3</strong><span>客户项目</span></div>
+                  <div class="metric"><strong class="pixel-font">250+</strong><span>营销图片</span></div>
+                  <div class="metric"><strong class="pixel-font">20+</strong><span>小红书脚本</span></div>
+                </div>
+              </section>
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">MY QUESTS / 工作内容</span>
+                <ol class="pixel-list">
+                  <li><span class="list-number pixel-font">01</span><span class="list-copy"><strong>电商内容体系</strong><span>建设 1688 渠道营销素材，完成 250+ 图片，策划并质检 30 条短视频。</span></span></li>
+                  <li><span class="list-number pixel-font">02</span><span class="list-copy"><strong>小红书内容交付</strong><span>独立完成 20+ 图文与视频脚本，并完成 30 条短视频剪辑。</span></span></li>
+                  <li><span class="list-number pixel-font">03</span><span class="list-copy"><strong>行业研究与策略</strong><span>完成国际消费电子品牌竞品分析与研究报告，支持品牌公关策略。</span></span></li>
+                </ol>
+                <div class="paper-card">
+                  <h3>特别收获</h3>
+                  <p>研究成果获得部门外籍主管认可，并取得主管签字的英文推荐信。</p>
+                </div>
+                <div class="tag-list"><span class="tag">客户执行</span><span class="tag">社媒传播</span><span class="tag">内容制作</span></div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 3 页：媒体与运营实习 -->
+        <article class="spread" data-title="媒体与运营实习" role="tabpanel" hidden>
+          <img class="book-bg" src="assets/book-grapes.png" alt="带葡萄与薰衣草装饰的像素手帐">
+          <div class="spread-content">
+            <div class="content-grid">
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 02 / MEDIA</span>
+                <h2>青岛港新闻宣传通联站</h2>
+                <p class="subtitle">融媒体编辑部 · 媒体编辑实习生</p>
+                <p class="date-line pixel-font">2026.04 — 2026.07 · 青岛</p>
+                <div class="paper-card">
+                  <h3>内容策划与传播</h3>
+                  <p>围绕港口文化与非遗文创参与专题新闻选题及执行，独立撰写专题稿件、整理代表性传播案例，并在官方平台发布内容。</p>
+                </div>
+                <ol class="pixel-list">
+                  <li><span class="list-number pixel-font">01</span><span class="list-copy"><strong>港口文化内容库</strong><span>沉淀策划案例，为后续选题提供内容支持。</span></span></li>
+                  <li><span class="list-number pixel-font">02</span><span class="list-copy"><strong>官方账号运营</strong><span>负责排版优化、素材归档、合规与质量审核，保障按时规范发布。</span></span></li>
+                </ol>
+              </section>
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 02 / OPERATION</span>
+                <h2>方舟智慧港航</h2>
+                <p class="subtitle">社区商务部实习生</p>
+                <p class="date-line pixel-font">2026.03 — 2026.04 · 青岛</p>
+                <div class="paper-card">
+                  <h3>新媒体内容运营</h3>
+                  <p>策划官方新媒体选题并制作图文内容，整理月度运营数据，复盘传播效果与用户反馈，形成专项复盘报告。</p>
+                </div>
+                <ol class="pixel-list">
+                  <li><span class="list-number pixel-font">01</span><span class="list-copy"><strong>数据复盘</strong><span>以运营数据和用户反馈支持后续内容调整。</span></span></li>
+                  <li><span class="list-number pixel-font">02</span><span class="list-copy"><strong>内容资产体系</strong><span>从零搭建标准化内容库，统一视觉规范与素材分类流程。</span></span></li>
+                </ol>
+                <div class="tag-list"><span class="tag">专题策划</span><span class="tag">官方账号</span><span class="tag">内容资产</span></div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 4 页：项目与校园实践 -->
+        <article class="spread" data-title="项目与校园实践" role="tabpanel" hidden>
+          <img class="book-bg" src="assets/book-autumn.png" alt="带向日葵与草垛装饰的像素手帐">
+          <div class="spread-content">
+            <div class="content-grid">
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 03 / RESEARCH PROJECT</span>
+                <h2>联合利华市场调研</h2>
+                <p class="subtitle">市场研究与数据分析项目</p>
+                <p class="date-line pixel-font">2024.06 — 2024.12</p>
+                <ol class="pixel-list">
+                  <li><span class="list-number pixel-font">01</span><span class="list-copy"><strong>竞品研究</strong><span>主导两个竞品的新媒体传播体系与用户行为研究，分析品牌传播及用户互动模式。</span></span></li>
+                  <li><span class="list-number pixel-font">02</span><span class="list-copy"><strong>数据分析</strong><span>使用 Excel 透视表分析 Top 100 产品销售数据，结合 TGI 指数构建用户画像。</span></span></li>
+                  <li><span class="list-number pixel-font">03</span><span class="list-copy"><strong>成果交付</strong><span>形成产品线分析报告，为电商资源配置与商业升级建议提供支持。</span></span></li>
+                </ol>
+                <div class="tag-list"><span class="tag">Excel</span><span class="tag">TGI</span><span class="tag">用户画像</span></div>
+              </section>
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 03 / CAMPUS EVENT</span>
+                <h2>毕业服装艺术秀</h2>
+                <p class="subtitle">活动策划与后台统筹 · 天津工业大学</p>
+                <p class="date-line pixel-font">2024.06</p>
+                <div class="paper-card">
+                  <h3>把秀场幕后安排得井井有条</h3>
+                  <p>协调秀场布置、物资发放与场地联络，管理模特试装、服装出入库及后台秩序。</p>
+                </div>
+                <ul class="timeline">
+                  <li><span><strong>秀前准备</strong> · 协调现场资源与执行事项</span></li>
+                  <li><span><strong>后台统筹</strong> · 记录换装时间并优化彩排流程</span></li>
+                  <li><span><strong>现场协调</strong> · 对接灯光、音响与设计团队</span></li>
+                  <li><span><strong>突发处理</strong> · 应对服装破损与配饰遗漏等问题</span></li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 5 页：会议论文投稿 -->
+        <article class="spread" data-title="会议论文投稿" role="tabpanel" hidden>
+          <img class="book-bg" src="assets/book-blank.png" alt="带田野风景的像素手帐">
+          <div class="spread-content">
+            <div class="content-grid">
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 04 / CONFERENCE PAPER</span>
+                <h2>会议论文投稿</h2>
+                <span class="status-badge">ICFTBA_BH 2026</span>
+                <div class="paper-title">
+                  <h3 class="paper-english">Brand Entertainment Communication under the Background of Algorithmic Recommendation</h3>
+                  <p class="subtitle">—— A Case Study of Douyin Live Streaming Marketing</p>
+                </div>
+                <p><strong>中文题意：</strong>算法推荐背景下的品牌娱乐化传播——以抖音直播营销为例</p>
+                <p><strong>作者：</strong>Qiming Jia · 香港岭南大学商学院</p>
+                <p><strong>投稿会议：</strong>The 5th International Conference on Financial Technology and Business Analysis</p>
+                <p class="date-line pixel-font">CONFERENCE DATE · 2026.11.23</p>
+              </section>
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">ABSTRACT / 研究摘要</span>
+                <p>研究算法推荐如何影响抖音直播中的品牌内容传播，采用文献综述与案例分析法，探讨品牌娱乐化传播的有效策略。</p>
+                <p>研究发现，算法可借助用户标签与行为数据实现精准受众匹配，娱乐化直播内容有助于维持流量优势，但仍需应对内容同质化等问题。</p>
+                <div class="keyword-row"><span class="tag">算法推荐</span><span class="tag">直播</span><span class="tag">娱乐营销</span><span class="tag">品牌传播</span></div>
+                <div class="paper-card"><p><strong>研究方法：</strong>文献综述、比较案例分析<br><strong>研究案例：</strong>ICICLE、Zara、美特斯邦威等抖音直播实践</p></div>
+                <a class="pixel-btn secondary resume-link" href="assets/paper.docx" download><span aria-hidden="true">↓</span><span>下载英文论文 DOCX</span></a>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 6 页：教育与技能 -->
+        <article class="spread" data-title="教育与技能" role="tabpanel" hidden>
+          <img class="book-bg" src="assets/book-grapes.png" alt="带植物与木桶装饰的像素手帐">
+          <div class="spread-content">
+            <div class="content-grid">
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 05 / EDUCATION</span>
+                <h2>教育背景</h2>
+                <div class="paper-card">
+                  <h3>香港岭南大学</h3>
+                  <p><strong>艺术科技与商业理学硕士</strong></p>
+                  <p class="date-line pixel-font">2026.09 — 2027.06</p>
+                  <p>相关课程：中西艺术史、艺术金融与科技、从 AI 到 NFT、艺术与科学互动。</p>
+                </div>
+                <div class="paper-card">
+                  <h3>天津工业大学</h3>
+                  <p><strong>表演艺术学士（服装表演与营销）</strong></p>
+                  <p class="date-line pixel-font">2022.09 — 2026.07</p>
+                  <p>GPA 3.28 / 4.0 · 80.42 / 100</p>
+                  <p>相关课程：纺织非遗、时尚商品企划、现代艺术研究、时尚营销、时尚媒体概论。</p>
+                </div>
+              </section>
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">CHAPTER 05 / SKILLS</span>
+                <h2>技能背包</h2>
+                <ol class="pixel-list">
+                  <li><span class="list-number pixel-font">01</span><span class="list-copy"><strong>办公与数据</strong><span>Excel 透视表与数据分析、PPT 商务展示排版、Word 文档写作。</span></span></li>
+                  <li><span class="list-number pixel-font">02</span><span class="list-copy"><strong>内容与媒介</strong><span>AI 视频工具、短视频剪辑、海报设计、微信公众号排版。</span></span></li>
+                  <li><span class="list-number pixel-font">03</span><span class="list-copy"><strong>语言能力</strong><span>普通话二级甲等 89.7、IELTS 5.5、CET-4；可进行英文商务阅读与日常口语交流。</span></span></li>
+                </ol>
+                <div class="divider" aria-hidden="true"></div>
+                <div class="progress-row"><span>内容策划</span><span class="progress-track"><span class="progress-fill" style="--progress: 94%"></span></span></div>
+                <div class="progress-row"><span>视觉制作</span><span class="progress-track"><span class="progress-fill" style="--progress: 90%"></span></span></div>
+                <div class="progress-row"><span>数据分析</span><span class="progress-track"><span class="progress-fill" style="--progress: 88%"></span></span></div>
+                <div class="tag-list"><span class="tag">AI VIDEO</span><span class="tag">EXCEL</span><span class="tag">EDITING</span></div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 7 页：关于与联系 -->
+        <article class="spread" data-title="关于与联系" role="tabpanel" hidden>
+          <img class="book-bg" src="assets/book-autumn.png" alt="带向日葵与草垛装饰的像素手帐">
+          <div class="spread-content">
+            <div class="content-grid">
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">FINAL PAGE / ABOUT ME</span>
+                <h2>关于我</h2>
+                <p>你好，我是贾淇茗。</p>
+                <p>从时尚营销到艺术科技与商业，我持续关注内容策划、品牌传播、项目执行与数据分析，也喜欢把复杂的信息整理成清晰、好看的表达。</p>
+                <p>从品牌项目到港口文化，从市场调研到直播算法研究，这本手帐记录了我的实践与成长。下一页故事，期待与你一起完成。</p>
+                <div class="tag-list"><span class="tag">内容策划</span><span class="tag">品牌传播</span><span class="tag">可靠执行</span></div>
+                <div class="signature pixel-font">THANKS FOR READING!</div>
+              </section>
+              <section class="page-pane">
+                <span class="eyebrow pixel-font">SEND A LETTER / 联系我</span>
+                <h2>交个朋友吧</h2>
+                <p>如果你对我的经历感兴趣，或想聊聊项目与合作，欢迎通过以下方式联系我。</p>
+                <div class="contact-lines">
+                  <div class="contact-line"><strong>姓名</strong><span>贾淇茗 / Qiming Jia</span></div>
+                  <div class="contact-line"><strong>学校</strong><span>香港岭南大学 · 艺术科技与商业理学硕士</span></div>
+                  <div class="contact-line"><strong>电子邮箱</strong><span>15166397353@163.com</span></div>
+                  <div class="contact-line"><strong>电话</strong><span>+852 5907 1120</span></div>
+                  <div class="contact-line"><strong>所在地</strong><span>中国 · 青岛</span></div>
+                </div>
+                <a class="pixel-btn resume-link" href="assets/resume.pdf" target="_blank" rel="noopener"><span aria-hidden="true">★</span><span>查看完整简历 PDF</span></a>
+                <button class="pixel-btn secondary resume-link" id="readAgain" type="button"><span aria-hidden="true">↺</span><span>再翻一次手帐</span></button>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- 第 8 页：作品说明、设计过程与总结 -->
+        <article class="spread" data-title="互动创作日志" role="tabpanel" aria-label="第 8 页：互动创作日志" hidden>
+          <img class="book-bg" src="assets/book-blank.png" alt="创作日志像素手帐">
+          <div class="spread-content">
+            <div class="content-grid creation-grid">
+              <section class="page-pane journey-panel">
+                <span class="eyebrow pixel-font">FINAL QUEST / 创作日志</span>
+                <h2>和我走一遍创作路线</h2>
+                <p>点击站点让我走过去，再点击小人看看我的心情。</p>
+                <div class="journey-stations" role="group" aria-label="创作路线站点">
+                  <button class="station-btn active" type="button" data-stage="0" aria-pressed="true"><span class="station-number">01</span><span>设计过程</span></button>
+                  <button class="station-btn" type="button" data-stage="1" aria-pressed="false"><span class="station-number">02</span><span>作品说明</span></button>
+                  <button class="station-btn" type="button" data-stage="2" aria-pressed="false"><span class="station-number">03</span><span>200 字总结</span></button>
+                </div>
+                <div class="journey-scene">
+                  <div class="journey-path" aria-hidden="true"></div>
+                  <button class="journey-avatar" id="journeyAvatar" type="button" aria-label="点击像素小人切换心情">
+                    <span class="walk-sprites" aria-hidden="true">
+                      <img class="walk-frame" src="assets/character-walk-1.png" alt="">
+                      <img class="walk-frame" src="assets/character-walk-2.png" alt="">
+                      <img class="walk-frame" src="assets/character-walk-3.png" alt="">
+                      <img class="walk-frame" src="assets/character-walk-4.png" alt="">
+                    </span>
+                    <img class="emotion-sprite" data-mood="0" src="assets/mood-happy.png" alt="开心" hidden>
+                    <img class="emotion-sprite" data-mood="1" src="assets/mood-like.png" alt="喜欢" hidden>
+                    <img class="emotion-sprite" data-mood="2" src="assets/mood-excited.png" alt="兴奋" hidden>
+                    <img class="emotion-sprite" data-mood="3" src="assets/mood-inspired.png" alt="灵感" hidden>
+                    <img class="emotion-sprite" data-mood="4" src="assets/mood-proud.png" alt="得意" hidden>
+                    <img class="emotion-sprite" data-mood="5" src="assets/mood-motivated.png" alt="干劲十足" hidden>
+                    <img class="emotion-sprite" data-mood="6" src="assets/mood-lucky.png" alt="幸运" hidden>
+                    <img class="emotion-sprite" data-mood="7" src="assets/mood-pleasant.png" alt="愉快" hidden>
+                  </button>
+                </div>
+                <div class="mood-name" id="moodName" aria-live="polite">点我看看今天的心情</div>
+                <button class="pixel-btn journey-play" id="journeyPlay" type="button"><span aria-hidden="true">▶</span><span>从设计过程走一走</span></button>
+                <p class="journey-hint">CLICK A STATION TO MOVE / CLICK ME FOR A MOOD</p>
+              </section>
+
+              <section class="page-pane stage-panel" aria-live="polite">
+                <div class="stage-copy active" data-stage-copy="0">
+                  <span class="eyebrow pixel-font">01 / DESIGN PROCESS</span>
+                  <h3>从简历列表到手帐世界</h3>
+                  <p><strong>用户洞察：</strong>传统简历以文字列表为主，评阅者难以快速建立“我是谁、做过什么、如何做”的整体印象，因此将真实履历转化为角色成长手帐。</p>
+                  <p><strong>草图流程：</strong>封面 → 属性 → 实习 → 项目 → 论文 → 教育 → 联系 → 创作日志。以暖色纸张、木质按钮和像素角色统一视觉。</p>
+                  <p><strong>交互逻辑：</strong>按钮、方向键与滑动翻页；属性悬停或点击展开；角色站点移动与心情反馈；BGM 和音效独立开关。</p>
+                  <p><strong>关键参数与调试：</strong>0.48s 翻页、55px 滑动阈值、104 BPM 原创声音；手机改为单页滚动，修正长标题换行、资源加载与浏览器自动播放限制。</p>
+                  <div class="tag-list"><span class="tag">用户洞察</span><span class="tag">草图流程</span><span class="tag">调试记录</span></div>
+                </div>
+
+                <div class="stage-copy" data-stage-copy="1" hidden>
+                  <span class="eyebrow pixel-font">02 / WORK DESCRIPTION</span>
+                  <h3>Qiming's Journal</h3>
+                  <p>这是一本可翻页的像素个人简历手帐，也是一段可以探索的成长记录。</p>
+                  <p>作品以<strong>“技术 + 艺术 + 文化”</strong>为主线，将个人简历、品牌项目、市场调研和会议论文整合为连续章节。视觉借鉴田园像素游戏的温暖质感，内容全部围绕真实经历展开。</p>
+                  <p><strong>技术实现：</strong>原生 HTML、CSS 与 JavaScript；Web Audio 即时生成原创 8-bit BGM 和反馈音效，无外部音频依赖。</p>
+                  <p><strong>最终成品：</strong>响应式网页、可下载简历与论文、章节导航、互动角色、声音系统及创作过程页。</p>
+                  <div class="tag-list"><span class="tag">网页交互</span><span class="tag">像素叙事</span><span class="tag">个人表达</span></div>
+                </div>
+
+                <div class="stage-copy" data-stage-copy="2" hidden>
+                  <span class="eyebrow pixel-font">03 / 200-CHARACTER SUMMARY</span>
+                  <h3>创作总结</h3>
+                  <span class="word-count pixel-font">200 字 / SUMMARY</span>
+                  <p class="summary-text">本次创作将传统简历转化为可探索的像素手帐，让经历形成叙事顺序。我先梳理评阅者的阅读需求，再以角色属性串联能力，以章节呈现实习、项目与论文，并加入翻页、键盘和滑动操作、属性展开、声音开关及情绪反馈。调试时针对手机阅读、长标题换行、资源加载和自动播放限制作修正。通过本项目，我理解了技术、视觉与内容之间的关系，也认识到好的交互应当帮助阅读，而非增加负担。作品既保留简历的专业信息，也形成了温暖的个人表达。</p>
+                  <p><strong>下一步：</strong>继续优化无障碍体验与触控细节，让更多内容以清晰、自然的方式被看见。</p>
+                  <div class="tag-list"><span class="tag">技术</span><span class="tag">艺术</span><span class="tag">文化</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+    <div class="book-controls">
+      <button class="pixel-btn secondary control-btn" id="prevPage" type="button" disabled><span aria-hidden="true">◀</span><span>上一页</span></button>
+      <div class="page-status">
+        <span class="page-counter pixel-font" id="pageCounter">PAGE 01 / 08</span>
+        <div class="page-dots" aria-label="页码导航">
+          <button class="dot-btn active" type="button" data-page="0" aria-label="第 1 页：能力属性"></button>
+          <button class="dot-btn" type="button" data-page="1" aria-label="第 2 页：蓝色光标实习"></button>
+          <button class="dot-btn" type="button" data-page="2" aria-label="第 3 页：媒体与运营实习"></button>
+          <button class="dot-btn" type="button" data-page="3" aria-label="第 4 页：项目与校园实践"></button>
+          <button class="dot-btn" type="button" data-page="4" aria-label="第 5 页：会议论文投稿"></button>
+          <button class="dot-btn" type="button" data-page="5" aria-label="第 6 页：教育与技能"></button>
+          <button class="dot-btn" type="button" data-page="6" aria-label="第 7 页：关于与联系"></button>
+          <button class="dot-btn" type="button" data-page="7" aria-label="第 8 页：互动创作日志"></button>
+        </div>
+      </div>
+      <button class="pixel-btn control-btn next" id="nextPage" type="button"><span>下一页</span><span aria-hidden="true">▶</span></button>
+    </div>
+    <p class="keyboard-hint pixel-font">← → KEYBOARD / SWIPE ON MOBILE / CLICK TABS</p>
+    <div class="sr-only" id="pageAnnouncement" aria-live="polite"></div>
+  </main>
+
+  <script>
+    /* ===== 翻页与导航：纯原生 JavaScript，无需安装依赖 ===== */
+    const coverScreen = document.getElementById('coverScreen');
+    const journalApp = document.getElementById('journalApp');
+    const openJournal = document.getElementById('openJournal');
+    const backCover = document.getElementById('backCover');
+    const readAgain = document.getElementById('readAgain');
+    const book = document.getElementById('book');
+    const bookStage = document.getElementById('bookStage');
+    const spreads = Array.from(document.querySelectorAll('.spread'));
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+    const dots = Array.from(document.querySelectorAll('.dot-btn'));
+    const prevPage = document.getElementById('prevPage');
+    const nextPage = document.getElementById('nextPage');
+    const pageCounter = document.getElementById('pageCounter');
+    const pageAnnouncement = document.getElementById('pageAnnouncement');
+    let currentPage = 0;
+    let turning = false;
+
+    spreads.forEach((spread, index) => { spread.hidden = index !== 0; });
+
+    function goToPage(target, direction) {
+      if (turning || target < 0 || target >= spreads.length || target === currentPage) return;
+      turning = true;
+      const turnDirection = direction || (target > currentPage ? 'next' : 'prev');
+      book.classList.add(`turn-${turnDirection}`);
+
+      window.setTimeout(() => {
+        spreads[currentPage].classList.remove('active');
+        spreads[currentPage].hidden = true;
+        currentPage = target;
+        spreads[currentPage].hidden = false;
+        spreads[currentPage].classList.add('active');
+
+        tabs.forEach((tab, index) => tab.setAttribute('aria-selected', String(index === currentPage)));
+        dots.forEach((dot, index) => {
+          dot.classList.toggle('active', index === currentPage);
+          dot.setAttribute('aria-current', index === currentPage ? 'page' : 'false');
+        });
+        prevPage.disabled = currentPage === 0;
+        nextPage.disabled = currentPage === spreads.length - 1;
+        pageCounter.textContent = `PAGE ${String(currentPage + 1).padStart(2, '0')} / ${String(spreads.length).padStart(2, '0')}`;
+        pageAnnouncement.textContent = `已翻到第 ${currentPage + 1} 页，${spreads[currentPage].dataset.title}`;
+      }, 210);
+
+      window.setTimeout(() => {
+        book.classList.remove('turn-next', 'turn-prev');
+        turning = false;
+      }, 500);
+    }
+
+    function enterJournal() {
+      coverScreen.classList.add('is-open');
+      journalApp.removeAttribute('inert');
+      journalApp.setAttribute('aria-hidden', 'false');
+      startBgm();
+      playSfx('open');
+      window.setTimeout(() => openJournal.blur(), 450);
+    }
+
+    function returnToCover() {
+      coverScreen.classList.remove('is-open');
+      journalApp.setAttribute('inert', '');
+      journalApp.setAttribute('aria-hidden', 'true');
+      stopBgm();
+      openJournal.focus();
+    }
+
+    openJournal.addEventListener('click', enterJournal);
+    backCover.addEventListener('click', returnToCover);
+    prevPage.addEventListener('click', () => goToPage(currentPage - 1, 'prev'));
+    nextPage.addEventListener('click', () => goToPage(currentPage + 1, 'next'));
+    readAgain.addEventListener('click', () => goToPage(0, 'prev'));
+    [...tabs, ...dots].forEach(button => button.addEventListener('click', () => goToPage(Number(button.dataset.page))));
+
+    document.addEventListener('keydown', event => {
+      if (!coverScreen.classList.contains('is-open')) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); enterJournal(); }
+        return;
+      }
+      if (event.key === 'ArrowRight') { playSfx('page'); goToPage(currentPage + 1, 'next'); }
+      if (event.key === 'ArrowLeft') { playSfx('page'); goToPage(currentPage - 1, 'prev'); }
+      if (event.key === 'Escape') returnToCover();
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    bookStage.addEventListener('touchstart', event => {
+      touchStartX = event.changedTouches[0].clientX;
+      touchStartY = event.changedTouches[0].clientY;
+    }, { passive: true });
+    bookStage.addEventListener('touchend', event => {
+      const deltaX = event.changedTouches[0].clientX - touchStartX;
+      const deltaY = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+        playSfx('page');
+        goToPage(currentPage + (deltaX < 0 ? 1 : -1), deltaX < 0 ? 'next' : 'prev');
+      }
+    }, { passive: true });
+
+    /* ===== 属性说明：鼠标悬停、键盘聚焦与点击均可展开 ===== */
+    const statButtons = Array.from(document.querySelectorAll('.stat-button'));
+    const statDetail = document.getElementById('statDetail');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailLevel = document.getElementById('detailLevel');
+    const detailText = document.getElementById('detailText');
+    let selectedStat = null;
+
+    function showStat(button, select = false) {
+      statDetail.classList.add('is-active');
+      detailTitle.textContent = button.dataset.name;
+      detailLevel.textContent = `${button.dataset.level} / 100`;
+      detailText.textContent = button.dataset.desc;
+      if (select) {
+        selectedStat = button;
+        statButtons.forEach(item => {
+          const isSelected = item === button;
+          item.classList.toggle('selected', isSelected);
+          item.setAttribute('aria-expanded', String(isSelected));
+        });
+      }
+    }
+
+    statButtons.forEach(button => {
+      button.addEventListener('mouseenter', () => showStat(button));
+      button.addEventListener('focus', () => showStat(button));
+      button.addEventListener('click', () => showStat(button, true));
+      button.addEventListener('mouseleave', () => {
+        if (selectedStat) showStat(selectedStat);
+      });
+    });
+
+    /* ===== 创作日志：站点行走 + 像素心情互动 ===== */
+    const stationButtons = Array.from(document.querySelectorAll('.station-btn'));
+    const stageCopies = Array.from(document.querySelectorAll('.stage-copy'));
+    const journeyAvatar = document.getElementById('journeyAvatar');
+    const journeyPlay = document.getElementById('journeyPlay');
+    const emotionSprites = Array.from(document.querySelectorAll('.emotion-sprite'));
+    const moodName = document.getElementById('moodName');
+    const stationPositions = [18, 50, 82];
+    const moods = [
+      { name: '开心', col: 2, row: 0 },
+      { name: '喜欢', col: 0, row: 0 },
+      { name: '兴奋', col: 4, row: 0 },
+      { name: '灵感', col: 7, row: 0 },
+      { name: '得意', col: 1, row: 2 },
+      { name: '干劲十足', col: 2, row: 2 },
+      { name: '幸运', col: 4, row: 2 },
+      { name: '愉快', col: 3, row: 0 }
+    ];
+    let journeyStage = 0;
+    let moodIndex = 0;
+    let journeyTimers = [];
+    let movementTimer;
+
+    function clearJourneyTimers() {
+      journeyTimers.forEach(clearTimeout);
+      journeyTimers = [];
+    }
+
+    function moveJourneyAvatar(index) {
+      clearInterval(movementTimer);
+      const start = parseFloat(journeyAvatar.style.left) || stationPositions[journeyStage];
+      const target = stationPositions[index];
+      let step = 0;
+      movementTimer = setInterval(() => {
+        step += 1;
+        journeyAvatar.style.left = `${start + (target - start) * step / 12}%`;
+        if (step >= 12) clearInterval(movementTimer);
+      }, 45);
+    }
+
+    function setJourneyStage(index, manual = false) {
+      if (manual) {
+        clearJourneyTimers();
+        journeyPlay.querySelector('span:last-child').textContent = '从设计过程走一走';
+      }
+      journeyAvatar.classList.remove('show-mood');
+      journeyAvatar.classList.toggle('face-left', index < journeyStage);
+      moveJourneyAvatar(index);
+      journeyStage = index;
+      stationButtons.forEach((button, buttonIndex) => {
+        const active = buttonIndex === index;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      stageCopies.forEach((copy, copyIndex) => {
+        copy.hidden = copyIndex !== index;
+        copy.classList.toggle('active', copyIndex === index);
+      });
+    }
+
+    stationButtons.forEach(button => {
+      button.addEventListener('click', () => setJourneyStage(Number(button.dataset.stage), true));
+    });
+
+    journeyPlay.addEventListener('click', () => {
+      clearJourneyTimers();
+      setJourneyStage(0);
+      journeyPlay.querySelector('span:last-child').textContent = '创作路线播放中…';
+      journeyTimers.push(setTimeout(() => setJourneyStage(1), 1100));
+      journeyTimers.push(setTimeout(() => setJourneyStage(2), 2300));
+      journeyTimers.push(setTimeout(() => {
+        journeyPlay.querySelector('span:last-child').textContent = '再走一次创作路线';
+      }, 3300));
+    });
+
+    journeyAvatar.addEventListener('click', () => {
+      const mood = moods[moodIndex];
+      const activeMood = moodIndex;
+      moodIndex = (moodIndex + 1) % moods.length;
+      emotionSprites.forEach((sprite, index) => {
+        const active = index === activeMood;
+        sprite.hidden = !active;
+        sprite.classList.toggle('is-active', active);
+      });
+      journeyAvatar.setAttribute('aria-label', `当前心情：${mood.name}，点击切换`);
+      moodName.textContent = `今日心情：${mood.name} ✦ 再点一下换一种`;
+      journeyAvatar.classList.remove('show-mood');
+      void journeyAvatar.offsetWidth;
+      journeyAvatar.classList.add('show-mood');
+      playSfx('stat');
+    });
+
+    /* ===== 原创 8-bit 声音系统：Web Audio 即时合成，无外部音频依赖 ===== */
+    const musicToggle = document.getElementById('musicToggle');
+    const sfxToggle = document.getElementById('sfxToggle');
+    let audioContext = null;
+    let musicBus = null;
+    let sfxBus = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let nextNoteTime = 0;
+    let bgmEnabled = true;
+    let sfxEnabled = true;
+    let bgmPlaying = false;
+
+    const melody = [
+      659.25, 0, 783.99, 0, 880.00, 783.99, 659.25, 0,
+      587.33, 0, 659.25, 783.99, 659.25, 0, 587.33, 0,
+      523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0,
+      440.00, 0, 523.25, 587.33, 659.25, 0, 0, 0
+    ];
+    const bassLine = [130.81, 98.00, 110.00, 87.31];
+
+    function ensureAudio() {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        audioContext = new AudioContextClass();
+        musicBus = audioContext.createGain();
+        sfxBus = audioContext.createGain();
+        musicBus.gain.value = 0.10;
+        sfxBus.gain.value = 0.22;
+        musicBus.connect(audioContext.destination);
+        sfxBus.connect(audioContext.destination);
+      }
+      if (audioContext.state === 'suspended') audioContext.resume();
+      return audioContext;
+    }
+
+    function playTone(frequency, start, duration, type, volume, destination) {
+      if (!audioContext || !destination || !frequency) return;
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+      envelope.gain.setValueAtTime(volume, Math.max(start + 0.013, start + duration * 0.55));
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(envelope);
+      envelope.connect(destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.03);
+    }
+
+    function scheduleBgm() {
+      if (!audioContext || !bgmPlaying) return;
+      const stepDuration = 60 / 104 / 2;
+      while (nextNoteTime < audioContext.currentTime + 0.22) {
+        const note = melody[bgmStep];
+        if (note) {
+          playTone(note, nextNoteTime, stepDuration * 0.74, 'square', 0.065, musicBus);
+          if (bgmStep % 4 === 0) playTone(note / 2, nextNoteTime, stepDuration * 1.4, 'triangle', 0.035, musicBus);
+        }
+        if (bgmStep % 8 === 0) {
+          const bass = bassLine[Math.floor(bgmStep / 8) % bassLine.length];
+          playTone(bass, nextNoteTime, stepDuration * 5.5, 'triangle', 0.11, musicBus);
+        }
+        nextNoteTime += stepDuration;
+        bgmStep = (bgmStep + 1) % melody.length;
+      }
+    }
+
+    function startBgm() {
+      if (!bgmEnabled || bgmPlaying) return;
+      const context = ensureAudio();
+      if (!context) return;
+      bgmPlaying = true;
+      bgmStep = 0;
+      nextNoteTime = context.currentTime + 0.08;
+      scheduleBgm();
+      bgmTimer = window.setInterval(scheduleBgm, 90);
+    }
+
+    function stopBgm() {
+      bgmPlaying = false;
+      if (bgmTimer) window.clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+
+    function playSfx(kind = 'click') {
+      if (!sfxEnabled) return;
+      const context = ensureAudio();
+      if (!context) return;
+      const now = context.currentTime;
+      if (kind === 'open') {
+        [523.25, 659.25, 783.99].forEach((note, index) => playTone(note, now + index * 0.075, 0.09, 'square', 0.20, sfxBus));
+      } else if (kind === 'page') {
+        playTone(293.66, now, 0.07, 'square', 0.15, sfxBus);
+        playTone(440.00, now + 0.055, 0.09, 'triangle', 0.18, sfxBus);
+      } else if (kind === 'stat') {
+        playTone(740.00, now, 0.055, 'square', 0.14, sfxBus);
+        playTone(987.77, now + 0.045, 0.07, 'square', 0.12, sfxBus);
+      } else {
+        playTone(620.00, now, 0.055, 'square', 0.13, sfxBus);
+      }
+    }
+
+    function updateSoundButtons() {
+      musicToggle.setAttribute('aria-pressed', String(bgmEnabled));
+      sfxToggle.setAttribute('aria-pressed', String(sfxEnabled));
+      musicToggle.querySelector('.sound-label').textContent = bgmEnabled ? 'BGM ON' : 'BGM OFF';
+      sfxToggle.querySelector('.sound-label').textContent = sfxEnabled ? 'SFX ON' : 'SFX OFF';
+    }
+
+    musicToggle.addEventListener('click', () => {
+      bgmEnabled = !bgmEnabled;
+      updateSoundButtons();
+      if (bgmEnabled) startBgm(); else stopBgm();
+    });
+
+    sfxToggle.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      updateSoundButtons();
+    });
+
+    document.addEventListener('click', event => {
+      const control = event.target.closest('button, a');
+      if (!control || control.disabled || control.id === 'openJournal' || control.id === 'journeyAvatar') return;
+      if (control.classList.contains('stat-button')) playSfx('stat');
+      else if (control.matches('#prevPage, #nextPage, #readAgain, .tab-btn, .dot-btn')) playSfx('page');
+      else playSfx('click');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!audioContext) return;
+      if (document.hidden) audioContext.suspend();
+      else if (bgmPlaying || sfxEnabled) audioContext.resume();
+    });
+  </script>
+</body>
+</html>
